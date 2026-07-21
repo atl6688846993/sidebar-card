@@ -20,6 +20,20 @@ Don't forget to follow me on social media:
 # 🧭 Custom Sidebar & Header for Home Assistant
 [🇮🇹 Italiano](README.it.md)
 
+## Fork Notice
+
+This repository is maintained as a fork/duplicate of `Bobsilvio/sidebar-card`:
+
+- Upstream: https://github.com/Bobsilvio/sidebar-card
+- Original project credit remains with Bobsilvio and prior contributors.
+- License: MIT, preserved from the upstream project.
+
+Local changes in this fork:
+
+- Added `topCard`, a Lovelace card slot that mirrors `bottomCard` behavior.
+- Added `topCardLocation` with `above` and `below` options to place `topCard` around the displayed clock.
+- Kept the runtime card name unchanged: dashboards continue using `custom:sidebar-card`.
+
 # Header Flip Mode
 ![Header flip animation](img/Header-Flip_Mode.gif)
 
@@ -85,13 +99,13 @@ Two ways:
 
 | Tab | Description |
 |-----|-------------|
-| **Sidebar** | Configure sidebar width, clock, date format, menu style, menu items, bottomCard and custom CSS |
+| **Sidebar** | Configure sidebar width, clock, date format, menu style, menu items, topCard, bottomCard and custom CSS |
 | **Header** | Configure header height, sticky mode, topMenuMode, card slots (left / center / right), menus and custom CSS |
 | **YAML** | Direct YAML editing of both configs — useful for power users or copy-paste workflows |
 
 ### Card editors
 
-All card fields (bottomCard, leftCard, centerCard, rightCard and stack items) use **YAML format** — the same format you already use in Home Assistant. Example:
+All card fields (topCard, bottomCard, leftCard, centerCard, rightCard and stack items) use **YAML format** — the same format you already use in Home Assistant. Example:
 
 ```yaml
 type: custom:button-card
@@ -179,7 +193,44 @@ header:
 | `menuStyle` | string | `list` | `list / wide / buttons / grid` |
 | `showLabel` | bool | `true` | Show menu text labels |
 | `template` | Jinja2 | — | HTML rendered above menu |
+| `topCard` | Lovelace card | — | Card shown near the clock |
+| `topCardLocation` | string | `below` | `above / below`; places `topCard` above or below the clock |
 | `bottomCard` | Lovelace card | — | Card shown at bottom of sidebar |
+
+---
+
+## Top Card
+
+`topCard` accepts the same Lovelace card configuration style as `bottomCard`.
+
+```yaml
+sidebar:
+  enabled: true
+  clock: true
+  topCardLocation: above
+  topCard:
+    type: markdown
+    content: "Good morning"
+```
+
+Use `topCardLocation: below` to render the card below the clock instead:
+
+```yaml
+sidebar:
+  enabled: true
+  digitalClock: true
+  topCardLocation: below
+  topCard:
+    type: custom:mushroom-template-card
+    primary: "Today"
+    secondary: "{{ now().strftime('%A') }}"
+```
+
+Existing dashboard usage remains unchanged:
+
+```yaml
+type: custom:sidebar-card
+```
 
 ---
 

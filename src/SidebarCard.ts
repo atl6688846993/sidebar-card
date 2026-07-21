@@ -33,6 +33,8 @@ export class SidebarCard extends LitElement {
   period = false;
   date = false;
   dateFormat = "DD MMMM";
+  topCard: any = null;
+  topCardLocation = "below";
   bottomCard: any = null;
   CUSTOM_TYPE_PREFIX = "custom:";
 
@@ -188,6 +190,9 @@ export class SidebarCard extends LitElement {
     this.dateFormat = this.config.dateFormat
       ? this.config.dateFormat
       : "DD MMMM";
+    this.topCard = this.config.topCard ? this.config.topCard : null;
+    this.topCardLocation =
+      this.config.topCardLocation === "above" ? "above" : "below";
     this.bottomCard = this.config.bottomCard ? this.config.bottomCard : null;
     this.updateMenu = this.config.hasOwnProperty("updateMenu")
       ? this.config.updateMenu
@@ -203,6 +208,11 @@ export class SidebarCard extends LitElement {
         : html``}
 
       <div class="sidebar-inner">
+        ${this.topCard && this.topCardLocation === "above"
+          ? html`
+              <div class="top"></div>
+            `
+          : html``}
         ${this.digitalClock
           ? html`
               <h1
@@ -223,6 +233,11 @@ export class SidebarCard extends LitElement {
                   <span class="dot"></span>
                 </div>
               </div>
+            `
+          : html``}
+        ${this.topCard && this.topCardLocation === "below"
+          ? html`
+              <div class="top"></div>
             `
           : html``}
         ${title
@@ -589,92 +604,97 @@ export class SidebarCard extends LitElement {
       true
     );
 
-    if (this.bottomCard) {
-      setTimeout(() => {
-        let card: any;
-        
-        // Supporta entrambe le sintassi:
-        // 1. Con cardOptions: { type: "...", cardOptions: { ... } }
-        // 2. Normale: { type: "...", show_icon: false, ... }
-        if (this.bottomCard.cardOptions) {
-          // Sintassi con cardOptions
-          card = {
-            type: this.bottomCard.type
-          };
-          card = Object.assign({}, card, this.bottomCard.cardOptions);
-        } else {
-          // Sintassi normale - usa direttamente bottomCard
-          card = this.bottomCard;
-        }
-        
-        log2console("firstUpdated", "Bottom card: ", card);
+    this._attachCardSlot(this.topCard, ".top", "topCard");
+    this._attachCardSlot(this.bottomCard, ".bottom", "bottomCard");
+  }
 
-        if (!card || typeof card !== "object" || !card.type) {
-          error2console("firstUpdated", "Bottom card config error!");
+  _attachCardSlot(slotConfig: any, selector: string, configKey: string) {
+    if (!slotConfig) return;
+
+    setTimeout(() => {
+      let card: any;
+
+      // Supporta entrambe le sintassi:
+      // 1. Con cardOptions: { type: "...", cardOptions: { ... } }
+      // 2. Normale: { type: "...", show_icon: false, ... }
+      if (slotConfig.cardOptions) {
+        // Sintassi con cardOptions
+        card = {
+          type: slotConfig.type
+        };
+        card = Object.assign({}, card, slotConfig.cardOptions);
+      } else {
+        // Sintassi normale - usa direttamente la card
+        card = slotConfig;
+      }
+
+      log2console("firstUpdated", `${configKey}: `, card);
+
+      if (!card || typeof card !== "object" || !card.type) {
+        error2console("firstUpdated", `${configKey} config error!`);
+        return;
+      }
+
+      let tag = card.type;
+      if (tag.startsWith(this.CUSTOM_TYPE_PREFIX)) {
+        tag = tag.substr(this.CUSTOM_TYPE_PREFIX.length);
+      } else {
+        tag = `hui-${tag}-card`;
+      }
+
+      const section = this.shadowRoot!.querySelector(selector);
+      if (!section) {
+        error2console("firstUpdated", `${configKey} section not found`);
+        return;
+      }
+
+      const createAndAttachCard = () => {
+        const cardElement: any = document.createElement(tag);
+
+        if (typeof cardElement.setConfig !== "function") {
+          error2console(
+            "firstUpdated",
+            `Element "${tag}" for ${configKey} does not implement setConfig(). Check type "${card.type}".`
+          );
           return;
         }
 
-        let tag = card.type;
-        if (tag.startsWith(this.CUSTOM_TYPE_PREFIX)) {
-          tag = tag.substr(this.CUSTOM_TYPE_PREFIX.length);
-        } else {
-          tag = `hui-${tag}-card`;
+        cardElement.setConfig(card);
+        cardElement.hass = hass();
+        (section as HTMLElement).appendChild(cardElement);
+        provideHass(cardElement);
+
+        if (slotConfig.cardStyle && slotConfig.cardStyle !== "") {
+          const style = slotConfig.cardStyle;
+          let itterations = 0;
+          const interval = setInterval(() => {
+            if (cardElement && cardElement.shadowRoot) {
+              window.clearInterval(interval);
+              const styleElement = document.createElement("style");
+              styleElement.innerHTML = style;
+              cardElement.shadowRoot.appendChild(styleElement);
+            } else if (++itterations === 10) {
+              window.clearInterval(interval);
+            }
+          }, 100);
         }
+      };
 
-        const bottomSection = this.shadowRoot!.querySelector(".bottom");
-        if (!bottomSection) {
-          error2console("firstUpdated", "Bottom section not found");
-          return;
-        }
-
-        const createAndAttachCard = () => {
-          const cardElement: any = document.createElement(tag);
-
-          if (typeof cardElement.setConfig !== "function") {
+      if (customElements.get(tag)) {
+        createAndAttachCard();
+      } else {
+        customElements
+          .whenDefined(tag)
+          .then(createAndAttachCard)
+          .catch((err: any) => {
             error2console(
               "firstUpdated",
-              `Element "${tag}" for bottomCard does not implement setConfig(). Check type "${card.type}".`
+              `Error waiting for "${tag}" definition`,
+              err
             );
-            return;
-          }
-
-          cardElement.setConfig(card);
-          cardElement.hass = hass();
-          (bottomSection as HTMLElement).appendChild(cardElement);
-          provideHass(cardElement);
-
-          if (this.bottomCard.cardStyle && this.bottomCard.cardStyle !== "") {
-            const style = this.bottomCard.cardStyle;
-            let itterations = 0;
-            const interval = setInterval(() => {
-              if (cardElement && cardElement.shadowRoot) {
-                window.clearInterval(interval);
-                const styleElement = document.createElement("style");
-                styleElement.innerHTML = style;
-                cardElement.shadowRoot.appendChild(styleElement);
-              } else if (++itterations === 10) {
-                window.clearInterval(interval);
-              }
-            }, 100);
-          }
-        };
-
-        if (customElements.get(tag)) {
-          createAndAttachCard();
-        } else {
-          customElements
-            .whenDefined(tag)
-            .then(createAndAttachCard)
-            .catch((err: any) => {
-              error2console(
-                "firstUpdated",
-                `Error waiting for "${tag}" definition`,
-                err
-              );
-            });
-        }
-      }, 2);
-    }
+          });
+      }
+    }, 2);
   }
 
   // OTTIMIZZATO: Cache path per evitare update inutili
