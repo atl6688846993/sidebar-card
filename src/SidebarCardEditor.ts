@@ -74,6 +74,11 @@ const HEADER_MENU_POS_OPTIONS = [
   { value: "right", label: "Right" },
 ];
 
+const TOP_CARD_LOCATION_OPTIONS = [
+  { value: "above", label: "Above" },
+  { value: "below", label: "Below" },
+];
+
 // -------------------------------------------------------
 //  Traduzioni / Translations
 // -------------------------------------------------------
@@ -108,6 +113,8 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     update_active_menu: "Aggiorna menu attivo",
     menu_items: "Voci del Menu",
     add_item: "Aggiungi voce",
+    top_card: "Card in alto (topCard)",
+    top_card_location: "Posizione topCard",
     bottom_card: "Card in basso (bottomCard)",
     custom_css: "Stile CSS personalizzato",
     css_sidebar_hint: "Inserisci CSS che verrà iniettato nella sidebar.",
@@ -196,6 +203,8 @@ const TRANSLATIONS: Record<string, Record<string, string>> = {
     update_active_menu: "Update active menu",
     menu_items: "Menu Items",
     add_item: "Add item",
+    top_card: "Top card (topCard)",
+    top_card_location: "Top card location",
     bottom_card: "Bottom card (bottomCard)",
     custom_css: "Custom CSS style",
     css_sidebar_hint: "Enter CSS that will be injected into the sidebar.",
@@ -735,6 +744,27 @@ export class SidebarCardEditor extends LitElement {
           <button class="add-btn" @click="${() => this._addMenuItem("sidebarMenu")}">
             <ha-icon icon="mdi:plus"></ha-icon> ${this._t("add_item")}
           </button>
+        </div>
+      </details>
+
+      <!-- Sezione: Card vicino all'orologio -->
+      <details>
+        <summary>
+          ${this._t("top_card")}
+          ${c.topCard ? html`<span class="slot-badge">${c.topCard.type || "?"}</span>` : ""}
+        </summary>
+        <div class="section">
+          ${this._renderSelect(
+            this._t("top_card_location"),
+            c.topCardLocation === "above" ? "above" : "below",
+            TOP_CARD_LOCATION_OPTIONS,
+            (v: string) => this._setSidebar("topCardLocation", v)
+          )}
+          ${this._renderCardSlot(
+            c.topCard ?? null,
+            (v) => v ? this._setSidebar("topCard", v) : this._deleteSidebar("topCard"),
+            "vertical-stack"
+          )}
         </div>
       </details>
 

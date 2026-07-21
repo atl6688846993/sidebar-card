@@ -13,7 +13,7 @@
     "header"
   ],
   "module": "sidebar-card.js",
-  "repository": "git@github.com:bobsilvio/sidebar-card.git",
+  "repository": "git@github.com:atl6688846993/sidebar-card.git",
   "author": "Bobsilvio <@gmail.com>",
   "license": "MIT",
   "dependencies": {
