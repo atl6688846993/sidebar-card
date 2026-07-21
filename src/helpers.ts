@@ -1,19 +1,19 @@
 // src/helpers.ts
 // ------------------------------------------------------------------------------------------
 //  Helper methods (extracted from original monolithic sidebar-card.ts)
-//  VERSIONE OTTIMIZZATA - Performance improvements
+//  OPTIMIZED VERSION - Performance improvements
 // ------------------------------------------------------------------------------------------
 
 export const SIDEBAR_CARD_TITLE = "SIDEBAR-CARD";
 
 // =============================================================================
-// CACHE DOM - OTTIMIZZAZIONE CRITICA (ES2017 compatible)
+// DOM CACHE - CRITICAL OPTIMIZATION (ES2017 compatible)
 // =============================================================================
 
 const domCache = new Map<string, { element: Element; timestamp: number }>();
 let huiRootCache: { root: ShadowRoot | null; timestamp: number } | null = null;
-const HUI_CACHE_TTL = 5000; // 5 secondi
-const DOM_CACHE_TTL = 10000; // 10 secondi per altri elementi
+const HUI_CACHE_TTL = 5000; // 5 seconds
+const DOM_CACHE_TTL = 10000; // 10 seconds for other elements
 
 function getCached<T extends Element>(
   key: string,
@@ -22,7 +22,7 @@ function getCached<T extends Element>(
   const cached = domCache.get(key);
   const now = Date.now();
 
-  // Verifica se cache è valida e elemento esiste ancora nel DOM
+  // Check whether the cache is valid and the element still exists in the DOM
   if (
     cached &&
     now - cached.timestamp < DOM_CACHE_TTL &&
@@ -31,12 +31,12 @@ function getCached<T extends Element>(
     return cached.element as T;
   }
 
-  // Cache non valida o elemento rimosso, cerca di nuovo
+  // Cache is invalid or the element was removed; search again
   const element = finder();
   if (element) {
     domCache.set(key, { element, timestamp: now });
   } else {
-    domCache.delete(key); // Rimuovi cache se elemento non trovato
+    domCache.delete(key); // Remove cache if the element was not found
   }
   return element;
 }
@@ -544,7 +544,7 @@ export function watchLocationChange(buildFn: () => void) {
 }
 
 // ------------------------------------------------------------------
-//  SIDEBAR ORIGINALE DI HOME ASSISTANT (ha-sidebar)
+//  ORIGINAL HOME ASSISTANT SIDEBAR (ha-sidebar)
 // ------------------------------------------------------------------
 
 export function setHassSidebarVisible(visible: boolean) {
@@ -563,7 +563,7 @@ export function setHassSidebarVisible(visible: boolean) {
     appDrawerLayout.style.removeProperty("margin-left");
     appDrawerLayout.style.removeProperty("padding-left");
   } else {
-    // Nascondo completamente la sidebar e recupero tutto lo spazio
+    // Completely hide the sidebar and reclaim the space
     hassSidebar.style.display = "none";
     appDrawer.style.display = "none";
     appDrawerLayout.style.marginLeft = "0";
@@ -645,7 +645,7 @@ export function setTopMenuVisible(visible: boolean) {
     haHeader.style.display = "none";
   }
 
-  // PUSH: sposta in basso tutta la view (sidebar + card)
+  // PUSH: move the entire view down (sidebar + cards)
   if (mode === "push") {
     applyTopMenuPushMode(visible);
   } else {
@@ -768,45 +768,45 @@ export async function saveLovelaceConfig(
   sidebarConfig: any,
   headerConfig: any
 ): Promise<void> {
-  // Usa SEMPRE il riferimento lovelace di sidebar-card (il dashboard dove è configurata),
-  // NON getLovelace() che legge il dashboard attualmente visibile (potrebbe essere diverso).
+  // Always use the sidebar-card Lovelace reference (the dashboard where it is configured),
+  // not getLovelace(), which reads the currently visible dashboard and may differ.
   const lovelace = (window as any).__sidebarCardLovelace ?? getLovelace();
   if (!lovelace || !lovelace.config) {
-    throw new Error("sidebar-card: impossibile leggere la configurazione Lovelace corrente");
+    throw new Error("sidebar-card: unable to read the current Lovelace configuration");
   }
 
-  // Controlla se Lovelace è in modalità YAML (non modificabile via WS)
+  // Check whether Lovelace is in YAML mode (not editable via WebSocket)
   if (lovelace.mode === "yaml") {
     throw new Error(
-      "La configurazione Lovelace è in modalità YAML (ui-lovelace.yaml). " +
-      "Il salvataggio automatico non è supportato: modifica il file manualmente."
+      "The Lovelace configuration is in YAML mode (ui-lovelace.yaml). " +
+      "Automatic saving is not supported; edit the file manually."
     );
   }
 
   const srcConfig = JSON.parse(JSON.stringify(lovelace.config));
 
-  // Ricostruisce il config rispettando l'ordine delle chiavi:
-  //   1. metadati generali (title, icon, background, …)
-  //   2. sidebar  ← aggiunto/sovrascritto qui
+  // Rebuild the config while preserving key order:
+  //   1. general metadata (title, icon, background, ...)
+  //   2. sidebar <- added/overwritten here
   //   3. header   ← aggiunto/sovrascritto qui
   //   4. views    ← sempre in fondo
-  // Questo garantisce che sidebar/header appaiano PRIMA di views nel YAML.
+  // This ensures sidebar/header appear BEFORE views in the YAML.
   const fullConfig: Record<string, any> = {};
 
-  // Copia tutto tranne sidebar, header e views
+  // Copy everything except sidebar, header, and views
   for (const key of Object.keys(srcConfig)) {
     if (key !== "sidebar" && key !== "header" && key !== "views") {
       fullConfig[key] = srcConfig[key];
     }
   }
 
-  // Inserisci sidebar (nuovo o esistente)
+  // Insert sidebar (new or existing)
   const newSidebar = sidebarConfig !== undefined ? sidebarConfig : srcConfig.sidebar;
   if (newSidebar && Object.keys(newSidebar).length > 0) {
     fullConfig.sidebar = newSidebar;
   }
 
-  // Inserisci header (nuovo o esistente)
+  // Insert header (new or existing)
   const newHeader = headerConfig !== undefined ? headerConfig : srcConfig.header;
   if (newHeader && Object.keys(newHeader).length > 0) {
     fullConfig.header = newHeader;

@@ -1,14 +1,14 @@
 // src/SidebarCard.ts
 // ------------------------------------------------------------------------------------------
 //  SIDEBAR-CARD (COMPONENT ONLY) - Original DBuit + Bobsilvio mod
-//  VERSIONE OTTIMIZZATA - Performance improvements
+//  OPTIMIZED VERSION - performance improvements
 // ------------------------------------------------------------------------------------------
 
 import { css, html, LitElement } from "lit-element";
 import { moreInfo } from "card-tools/src/more-info";
 import { hass, provideHass } from "card-tools/src/hass";
 import { subscribeRenderTemplate } from "card-tools/src/templates";
-// OTTIMIZZATO: Rimosso moment.js (-70KB), uso Intl API nativo
+// OPTIMIZED: Removed moment.js (-70KB), uses native Intl API
 import { forwardHaptic, navigate, toggleEntity } from "custom-card-helpers";
 
 import {
@@ -41,9 +41,9 @@ export class SidebarCard extends LitElement {
   _clockInterval: any = null;
   _dateInterval: any = null;
   _boundLocationChange: any;
-  _intersectionObserver: IntersectionObserver | null = null; // OTTIMIZZATO: Per pause clock quando non visibile
-  _updateMenuTimeout: ReturnType<typeof setTimeout> | null = null; // OTTIMIZZATO: Debounce update menu
-  _lastActivePath = ""; // OTTIMIZZATO: Cache last path
+  _intersectionObserver: IntersectionObserver | null = null; // OPTIMIZED: Pause clock when not visible
+  _updateMenuTimeout: ReturnType<typeof setTimeout> | null = null; // OPTIMIZED: Debounce menu updates
+  _lastActivePath = ""; // OPTIMIZED: Cache last path
 
   static get properties() {
     return {
@@ -55,7 +55,7 @@ export class SidebarCard extends LitElement {
 
   constructor() {
     super();
-    // OTTIMIZZATO: Debounce update menu per evitare chiamate multiple durante navigazione
+    // OPTIMIZED: Debounce menu updates per evitare chiamate multiple durante navigazione
     this._boundLocationChange = () => {
       if (this._updateMenuTimeout) clearTimeout(this._updateMenuTimeout);
       this._updateMenuTimeout = setTimeout(() => this._updateActiveMenu(), 100);
@@ -68,10 +68,10 @@ export class SidebarCard extends LitElement {
 
     if (!this.config) return;
 
-    // OTTIMIZZATO: Setup IntersectionObserver per pausare clock quando non visibile
+    // OPTIMIZED: Set up IntersectionObserver to pause clock when not visible
     this._setupVisibilityObserver();
 
-    // OTTIMIZZATO: Pulisci intervalli esistenti prima di creare nuovi
+    // OPTIMIZED: Clear existing intervals before creating new ones
     this._stopClock();
     this._stopDate();
 
@@ -100,7 +100,7 @@ export class SidebarCard extends LitElement {
       entries => {
         entries.forEach(entry => {
           if (entry.isIntersecting) {
-            // Visibile: avvia clock/date
+            // Visible: start clock/date
             if (this.config.clock || this.config.digitalClock) {
               this._startClock();
             }
@@ -108,7 +108,7 @@ export class SidebarCard extends LitElement {
               this._startDate();
             }
           } else {
-            // Non visibile: ferma clock/date per risparmiare risorse
+            // Not visible: stop clock/date to save resources
             this._stopClock();
             this._stopDate();
           }
@@ -122,14 +122,14 @@ export class SidebarCard extends LitElement {
 
   private _startClock() {
     if (this._clockInterval) {
-      clearInterval(this._clockInterval); // Pulisci primo
+      clearInterval(this._clockInterval); // Clear first
     }
     const self = this;
-    self._runClock(); // Esegui subito
+    self._runClock(); // Run immediately
     // OTTIMIZZATO: Usa timeout più preciso e riduce stress su Firefox
     this._clockInterval = setInterval(() => {
       if (self.isConnected) {
-        // Verifica ancora nel DOM
+        // Check that it is still in the DOM
         self._runClock();
       } else {
         self._stopClock(); // Auto-pulizia
@@ -146,12 +146,12 @@ export class SidebarCard extends LitElement {
 
   private _startDate() {
     if (this._dateInterval) {
-      clearInterval(this._dateInterval); // Pulisci primo
+      clearInterval(this._dateInterval); // Clear first
     }
     const self = this;
-    self._runDate(); // Esegui subito
+    self._runDate(); // Run immediately
     const inc = 1000 * 60 * 60; // 1 ora
-    // OTTIMIZZATO: Verifica connessione per evitare memory leak
+    // OPTIMIZED: Check connection to avoid memory leaks
     this._dateInterval = setInterval(() => {
       if (self.isConnected) {
         self._runDate();
@@ -493,7 +493,7 @@ export class SidebarCard extends LitElement {
       const formatter = new Intl.DateTimeFormat(lang, options);
       let digitalTime = formatter.format(date);
 
-      // Aggiungi periodo AM/PM se richiesto (per lingue che non lo includono di default)
+      // Add AM/PM period when requested and not included by default
       if (this.twelveHourVersion && this.period) {
         const ampm = hours >= 12 ? "pm" : "am";
         if (
@@ -618,13 +618,13 @@ export class SidebarCard extends LitElement {
       // 1. Con cardOptions: { type: "...", cardOptions: { ... } }
       // 2. Normale: { type: "...", show_icon: false, ... }
       if (slotConfig.cardOptions) {
-        // Sintassi con cardOptions
+        // cardOptions syntax
         card = {
           type: slotConfig.type
         };
         card = Object.assign({}, card, slotConfig.cardOptions);
       } else {
-        // Sintassi normale - usa direttamente la card
+        // Normal syntax - use the card directly
         card = slotConfig;
       }
 
@@ -706,7 +706,7 @@ export class SidebarCard extends LitElement {
     // Skip se stesso path
     if (currentPath === this._lastActivePath) return;
 
-    // Rimuovi active da tutti
+    // Remove active state from all items
     const menuItems = this.shadowRoot!.querySelectorAll(
       'ul.sidebarMenu li[data-type="navigate"]'
     );
@@ -714,7 +714,7 @@ export class SidebarCard extends LitElement {
       (menuItems[i] as HTMLElement).classList.remove("active");
     }
 
-    // Aggiungi active al corrente
+    // Add active state to the current item
     const activeEl = this.shadowRoot!.querySelector(
       `ul.sidebarMenu li[data-path="${currentPath}"]`
     ) as HTMLElement | null;

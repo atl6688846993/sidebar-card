@@ -12,13 +12,13 @@ export default {
   output: {
     file: 'dist/sidebar-card.js',
     format: 'es',
-    sourcemap: false, // Disabilita completamente i source maps
-    sourcemapExcludeSources: true, // Non includere sorgenti nei source maps
+    sourcemap: false, // Disable source maps completely
+    sourcemapExcludeSources: true, // Do not include sources in source maps
     inlineDynamicImports: true,
   },
   plugins: [
     nodeResolve({
-      browser: true, // Usa le versioni browser dei moduli
+      browser: true, // Use browser module versions
       preferBuiltins: false,
     }),
     commonjs(),
@@ -28,7 +28,7 @@ export default {
       cacheRoot: '.rpt2_cache',
       tsconfigOverride: {
         compilerOptions: {
-          sourceMap: false, // Disabilita source maps in TypeScript
+          sourceMap: false, // Disable TypeScript source maps
           inlineSourceMap: false,
           inlineSources: false,
           declaration: false,
@@ -48,21 +48,21 @@ export default {
       }),
     !dev && terser({
       compress: {
-        drop_console: false, // Mantieni i console.log se necessario
+        drop_console: false, // Keep console.log output when needed
       },
       output: {
-        comments: false, // Rimuovi tutti i commenti (inclusi i riferimenti ai source maps)
+        comments: false, // Remove all comments, including source map references
       },
     }),
   ].filter(Boolean),
   
-  // Silenzia warning innocui
+  // Silence harmless warnings
   onwarn(warning, warn) {
-    // Ignora warning "this is undefined" per librerie esterne
+    // Ignore "this is undefined" warnings from external libraries
     if (warning.code === 'THIS_IS_UNDEFINED') return;
-    // Ignora warning per circular dependencies in node_modules
+    // Ignore circular dependency warnings in node_modules
     if (warning.code === 'CIRCULAR_DEPENDENCY' && warning.importer?.includes('node_modules')) return;
-    // Mostra altri warning
+    // Show other warnings
     warn(warning);
   },
 };

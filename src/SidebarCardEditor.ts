@@ -1,7 +1,7 @@
 // src/SidebarCardEditor.ts
 // ------------------------------------------------------------------------------------------
 //  SIDEBAR-CARD EDITOR – Pannello impostazioni grafiche
-//  Apre un dialog overlay per configurare sidebar e header senza editare il YAML
+//  Opens an overlay dialog to configure sidebar and header without editing YAML
 // ------------------------------------------------------------------------------------------
 
 import { css, html, LitElement, CSSResult, TemplateResult } from "lit-element";
@@ -20,7 +20,7 @@ function yamlToObj(text: string): any {
 }
 
 // -------------------------------------------------------
-//  Tipi
+//  Types
 // -------------------------------------------------------
 type TabId = "sidebar" | "header" | "yaml";
 
@@ -42,7 +42,7 @@ interface MenuItem {
 }
 
 // -------------------------------------------------------
-//  Costanti
+//  Constants
 // -------------------------------------------------------
 const ACTION_OPTIONS = [
   { value: "navigate", label: "Navigate" },
@@ -80,193 +80,101 @@ const TOP_CARD_LOCATION_OPTIONS = [
 ];
 
 // -------------------------------------------------------
-//  Traduzioni / Translations
+//  English labels
 // -------------------------------------------------------
-const TRANSLATIONS: Record<string, Record<string, string>> = {
-  it: {
-    close: "Chiudi",
-    generate_config: "Genera config",
-    saving: "Salvataggio…",
-    save: "Salva",
-    paste_yaml_hint: "Incolla questo YAML in ui-lovelace.yaml",
-    copied: "Copiato!",
-    copy: "Copia",
-    yaml_replace_hint: "Sostituisci (o aggiungi) le sezioni sidebar: e header: nel tuo file di configurazione Lovelace.",
-    unsaved_confirm: "Hai modifiche non salvate. Chiudere senza salvare?",
-    general: "Generale",
-    enabled: "Abilitato",
-    title: "Titolo",
-    clock_date: "Orologio & Data",
-    analog_clock: "Orologio analogico",
-    digital_clock: "Orologio digitale",
-    with_seconds: "Con secondi",
-    twelve_hour: "Formato 12 ore",
-    show_ampm: "Mostra AM/PM",
-    show_date: "Mostra data",
-    date_format: "Formato data",
-    layout: "Layout",
-    hide_ha_sidebar: "Nascondi sidebar HA",
-    hide_top_menu: "Nascondi top menu",
-    show_top_menu_mobile: "Mostra top menu su mobile",
-    menu_style: "Stile menu",
-    show_labels: "Mostra etichette",
-    update_active_menu: "Aggiorna menu attivo",
-    menu_items: "Voci del Menu",
-    add_item: "Aggiungi voce",
-    top_card: "Card in alto (topCard)",
-    top_card_location: "Posizione topCard",
-    bottom_card: "Card in basso (bottomCard)",
-    custom_css: "Stile CSS personalizzato",
-    css_sidebar_hint: "Inserisci CSS che verrà iniettato nella sidebar.",
-    sticky: "Sticky",
-    min_height: "Altezza minima (px)",
-    top_menu_mode: "Modalità Top Menu",
-    mode: "Modalità",
-    flip_duration: "Durata flip (sec)",
-    left_card: "Card Sinistra (leftCard)",
-    center_card: "Card Centro (centerCard)",
-    right_card: "Card Destra (rightCard)",
-    position: "Posizione",
-    items_label: "Voci",
-    left_menu_title: "Menu Icone Sinistra (leftMenu",
-    left_menu_hint: "Bottoni icona visualizzati nell'area sinistra dell'header.",
-    add_icon: "Aggiungi icona",
-    right_menu_title: "Menu Icone Destra (rightMenu",
-    right_menu_hint: "Bottoni icona visualizzati nell'area destra dell'header.",
-    css_header_hint: "Inserisci CSS che verrà iniettato nell'header.",
-    remove_slot: "Rimuovi slot",
-    stack_empty: "Stack vuota — clicca Aggiungi card per iniziare",
-    move_up: "Sposta su",
-    move_down: "Sposta giù",
-    delete_card: "Elimina card",
-    delete: "Elimina",
-    card_yaml_hint: "YAML della card · modifica e clicca fuori (Tab/click) per applicare",
-    add_card: "Aggiungi card",
-    remove_card: "Rimuovi card",
-    remove: "Rimuovi",
-    edit_yaml_hint: "Modifica il YAML e premi Tab/click fuori per applicare.",
-    no_card: "Nessuna card configurata",
-    up: "Su",
-    down: "Giù",
-    unnamed: "(senza nome)",
-    name: "Nome",
-    icon: "Icona",
-    action: "Azione",
-    path: "Percorso",
-    entity: "Entità",
-    service: "Servizio",
-    js_code: "Codice JS",
-    colors_optional: "Colori (opzionale)",
-    background: "Sfondo",
-    text_color: "Testo",
-    advanced: "Avanzato",
-    condition: "Condizione (template)",
-    width_pct: "Larghezza (%)",
-    use_fixed: "Usa valore fisso",
-    responsive: "Responsive",
-    none: "nessuno",
-    remove_title: "Rimuovi",
-    new_item: "Nuovo",
-    save_error: "Errore nel salvataggio: ",
-    yaml_invalid: "YAML non valido: ",
-    no_config: "# nessuna configurazione",
-    items_count: "voci",
-    header_menu: "Menu Header",
-  },
-  en: {
-    close: "Close",
-    generate_config: "Generate config",
-    saving: "Saving…",
-    save: "Save",
-    paste_yaml_hint: "Paste this YAML in ui-lovelace.yaml",
-    copied: "Copied!",
-    copy: "Copy",
-    yaml_replace_hint: "Replace (or add) the sidebar: and header: sections in your Lovelace configuration file.",
-    unsaved_confirm: "You have unsaved changes. Close without saving?",
-    general: "General",
-    enabled: "Enabled",
-    title: "Title",
-    clock_date: "Clock & Date",
-    analog_clock: "Analog clock",
-    digital_clock: "Digital clock",
-    with_seconds: "With seconds",
-    twelve_hour: "12-hour format",
-    show_ampm: "Show AM/PM",
-    show_date: "Show date",
-    date_format: "Date format",
-    layout: "Layout",
-    hide_ha_sidebar: "Hide HA sidebar",
-    hide_top_menu: "Hide top menu",
-    show_top_menu_mobile: "Show top menu on mobile",
-    menu_style: "Menu style",
-    show_labels: "Show labels",
-    update_active_menu: "Update active menu",
-    menu_items: "Menu Items",
-    add_item: "Add item",
-    top_card: "Top card (topCard)",
-    top_card_location: "Top card location",
-    bottom_card: "Bottom card (bottomCard)",
-    custom_css: "Custom CSS style",
-    css_sidebar_hint: "Enter CSS that will be injected into the sidebar.",
-    sticky: "Sticky",
-    min_height: "Min height (px)",
-    top_menu_mode: "Top Menu Mode",
-    mode: "Mode",
-    flip_duration: "Flip duration (sec)",
-    left_card: "Left card (leftCard)",
-    center_card: "Center card (centerCard)",
-    right_card: "Right card (rightCard)",
-    position: "Position",
-    items_label: "Items",
-    left_menu_title: "Left Icon Menu (leftMenu",
-    left_menu_hint: "Icon buttons displayed in the left area of the header.",
-    add_icon: "Add icon",
-    right_menu_title: "Right Icon Menu (rightMenu",
-    right_menu_hint: "Icon buttons displayed in the right area of the header.",
-    css_header_hint: "Enter CSS that will be injected into the header.",
-    remove_slot: "Remove slot",
-    stack_empty: "Empty stack — click Add card to start",
-    move_up: "Move up",
-    move_down: "Move down",
-    delete_card: "Delete card",
-    delete: "Delete",
-    card_yaml_hint: "Card YAML · edit and click outside (Tab/click) to apply",
-    add_card: "Add card",
-    remove_card: "Remove card",
-    remove: "Remove",
-    edit_yaml_hint: "Edit the YAML and press Tab/click outside to apply.",
-    no_card: "No card configured",
-    up: "Up",
-    down: "Down",
-    unnamed: "(unnamed)",
-    name: "Name",
-    icon: "Icon",
-    action: "Action",
-    path: "Path",
-    entity: "Entity",
-    service: "Service",
-    js_code: "JS Code",
-    colors_optional: "Colors (optional)",
-    background: "Background",
-    text_color: "Text",
-    advanced: "Advanced",
-    condition: "Condition (template)",
-    width_pct: "Width (%)",
-    use_fixed: "Use fixed value",
-    responsive: "Responsive",
-    none: "none",
-    remove_title: "Remove",
-    new_item: "New",
-    save_error: "Save error: ",
-    yaml_invalid: "Invalid YAML: ",
-    no_config: "# no configuration",
-    items_count: "items",
-    header_menu: "Header Menu",
-  },
+const TRANSLATIONS: Record<string, string> = {
+  close: "Close",
+  generate_config: "Generate config",
+  saving: "Saving...",
+  save: "Save",
+  paste_yaml_hint: "Paste this YAML in ui-lovelace.yaml",
+  copied: "Copied!",
+  copy: "Copy",
+  yaml_replace_hint: "Replace (or add) the sidebar: and header: sections in your Lovelace configuration file.",
+  unsaved_confirm: "You have unsaved changes. Close without saving?",
+  general: "General",
+  enabled: "Enabled",
+  title: "Title",
+  clock_date: "Clock & Date",
+  analog_clock: "Analog clock",
+  digital_clock: "Digital clock",
+  with_seconds: "With seconds",
+  twelve_hour: "12-hour format",
+  show_ampm: "Show AM/PM",
+  show_date: "Show date",
+  date_format: "Date format",
+  layout: "Layout",
+  hide_ha_sidebar: "Hide HA sidebar",
+  hide_top_menu: "Hide top menu",
+  show_top_menu_mobile: "Show top menu on mobile",
+  menu_style: "Menu style",
+  show_labels: "Show labels",
+  update_active_menu: "Update active menu",
+  menu_items: "Menu items",
+  add_item: "Add item",
+  top_card: "Top card (topCard)",
+  top_card_location: "Top card location",
+  bottom_card: "Bottom card (bottomCard)",
+  custom_css: "Custom CSS",
+  css_sidebar_hint: "Enter CSS that will be injected into the sidebar.",
+  sticky: "Sticky",
+  min_height: "Minimum height (px)",
+  top_menu_mode: "Top menu mode",
+  mode: "Mode",
+  flip_duration: "Flip duration (sec)",
+  left_card: "Left card (leftCard)",
+  center_card: "Center card (centerCard)",
+  right_card: "Right card (rightCard)",
+  position: "Position",
+  items_label: "Items",
+  left_menu_title: "Left icon menu (leftMenu)",
+  left_menu_hint: "Icon buttons displayed in the left area of the header.",
+  add_icon: "Add icon",
+  right_menu_title: "Right icon menu (rightMenu)",
+  right_menu_hint: "Icon buttons displayed in the right area of the header.",
+  css_header_hint: "Enter CSS that will be injected into the header.",
+  remove_slot: "Remove slot",
+  stack_empty: "Empty stack - click Add card to start",
+  move_up: "Move up",
+  move_down: "Move down",
+  delete_card: "Delete card",
+  delete: "Delete",
+  card_yaml_hint: "Card YAML - edit and click outside (Tab/click) to apply",
+  add_card: "Add card",
+  remove_card: "Remove card",
+  remove: "Remove",
+  edit_yaml_hint: "Edit the YAML and press Tab/click outside to apply.",
+  no_card: "No card configured",
+  up: "Up",
+  down: "Down",
+  unnamed: "(unnamed)",
+  name: "Name",
+  icon: "Icon",
+  action: "Action",
+  path: "Path",
+  entity: "Entity",
+  service: "Service",
+  js_code: "JS code",
+  colors_optional: "Colors (optional)",
+  background: "Background",
+  text_color: "Text",
+  advanced: "Advanced",
+  condition: "Condition (template)",
+  width_pct: "Width (%)",
+  use_fixed: "Use fixed value",
+  responsive: "Responsive",
+  none: "none",
+  remove_title: "Remove",
+  new_item: "New",
+  save_error: "Save error: ",
+  yaml_invalid: "Invalid YAML: ",
+  no_config: "# no configuration",
+  items_count: "items",
+  header_menu: "Header menu",
 };
 
 // -------------------------------------------------------
-//  Helpers per determinare a quale config appartiene un menuKey
+//  Helpers for determining which config owns a menuKey
 // -------------------------------------------------------
 function menuKeyIsHeader(menuKey: string): boolean {
   return menuKey !== "sidebarMenu";
@@ -286,7 +194,7 @@ export class SidebarCardEditor extends LitElement {
   _saving = false;
   _saveError: string | null = null;
 
-  // Indici espansi per tutti i menu: { sidebarMenu: -1, headerMenu: -1, leftMenu: -1, rightMenu: -1 }
+  // Expanded index map for all menus: { sidebarMenu: -1, headerMenu: -1, leftMenu: -1, rightMenu: -1 }
   _expandedIndices: Record<string, number> = {};
 
   _yamlSidebarText = "";
@@ -335,7 +243,7 @@ export class SidebarCardEditor extends LitElement {
     this._yamlOutput = null;
     this._copyDone = false;
 
-    // Rileva modalità YAML (dashboard da file, non modificabile via WS)
+    // Detect YAML mode (file-backed dashboard, not editable via WebSocket)
     const lovelace = (window as any).__sidebarCardLovelace;
     this._isYamlMode = lovelace?.mode === "yaml";
 
@@ -363,13 +271,13 @@ export class SidebarCardEditor extends LitElement {
       }
     }
 
-    // YAML mode: genera la config da copiare nel file, non salva via WS
+    // YAML mode: generate config to copy into the file instead of saving via WebSocket
     if (this._isYamlMode) {
       this._yamlOutput = this._buildYamlOutput();
       return;
     }
 
-    // Storage mode: salva direttamente tramite HA WebSocket
+    // Storage mode: save directly through the Home Assistant WebSocket API
     this._saving = true;
     this._saveError = null;
     try {
@@ -454,17 +362,15 @@ export class SidebarCardEditor extends LitElement {
 
 
   // =======================================================
-  //  TRANSLATION HELPER
+  //  LABEL HELPER
   // =======================================================
 
   _t(key: string): string {
-    const lang = (this.hass?.language ?? "it").split("-")[0];
-    const dict = TRANSLATIONS[lang] ?? TRANSLATIONS["en"];
-    return dict[key] ?? TRANSLATIONS["en"][key] ?? key;
+    return TRANSLATIONS[key] ?? key;
   }
 
   // =======================================================
-  //  HELPERS – CONFIG MUTATION
+  //  HELPERS - CONFIG MUTATION
   // =======================================================
 
   _setSidebar(key: string, value: any) {
@@ -661,7 +567,7 @@ export class SidebarCardEditor extends LitElement {
   _renderSidebarTab(): TemplateResult {
     const c = this._sidebarConfig;
     return html`
-      <!-- Sezione: Generale -->
+      <!-- Section: General -->
       <details open>
         <summary>${this._t("general")}</summary>
         <div class="section">
@@ -675,7 +581,7 @@ export class SidebarCardEditor extends LitElement {
         </div>
       </details>
 
-      <!-- Sezione: Orologio & Data -->
+      <!-- Section: Clock & Date -->
       <details>
         <summary>${this._t("clock_date")}</summary>
         <div class="section">
@@ -709,7 +615,7 @@ export class SidebarCardEditor extends LitElement {
         </div>
       </details>
 
-      <!-- Sezione: Layout -->
+      <!-- Section: Layout -->
       <details>
         <summary>${this._t("layout")}</summary>
         <div class="section">
@@ -736,7 +642,7 @@ export class SidebarCardEditor extends LitElement {
         </div>
       </details>
 
-      <!-- Sezione: Menu Items -->
+      <!-- Section: Menu Items -->
       <details>
         <summary>${this._t("menu_items")} (${(c.sidebarMenu || []).length})</summary>
         <div class="section">
@@ -747,7 +653,7 @@ export class SidebarCardEditor extends LitElement {
         </div>
       </details>
 
-      <!-- Sezione: Card vicino all'orologio -->
+      <!-- Section: Card near the clock -->
       <details>
         <summary>
           ${this._t("top_card")}
@@ -768,7 +674,7 @@ export class SidebarCardEditor extends LitElement {
         </div>
       </details>
 
-      <!-- Sezione: Card in fondo alla sidebar -->
+      <!-- Section: Card at the bottom of the sidebar -->
       <details>
         <summary>
           ${this._t("bottom_card")}
@@ -783,7 +689,7 @@ export class SidebarCardEditor extends LitElement {
         </div>
       </details>
 
-      <!-- Sezione: CSS personalizzato -->
+      <!-- Section: Custom CSS -->
       <details>
         <summary>${this._t("custom_css")}</summary>
         <div class="section">
@@ -797,7 +703,7 @@ export class SidebarCardEditor extends LitElement {
               else this._deleteSidebar("style");
             }}"
             spellcheck="false"
-            placeholder="/* es: .sidebar-inner { background: #1a1a2e; } */"
+            placeholder="/* example: .sidebar-inner { background: #1a1a2e; } */"
           ></textarea>
         </div>
       </details>
@@ -811,7 +717,7 @@ export class SidebarCardEditor extends LitElement {
   _renderHeaderTab(): TemplateResult {
     const c = this._headerConfig;
     return html`
-      <!-- Sezione: Generale -->
+      <!-- Section: General -->
       <details open>
         <summary>${this._t("general")}</summary>
         <div class="section">
@@ -830,7 +736,7 @@ export class SidebarCardEditor extends LitElement {
         </div>
       </details>
 
-      <!-- Sezione: Top Menu Mode -->
+      <!-- Section: Top Menu Mode -->
       <details>
         <summary>${this._t("top_menu_mode")}</summary>
         <div class="section">
@@ -845,7 +751,7 @@ export class SidebarCardEditor extends LitElement {
         </div>
       </details>
 
-      <!-- Sezione: Card Slot Sinistra -->
+      <!-- Section: Left Card Slot -->
       <details>
         <summary>
           ${this._t("left_card")}
@@ -860,7 +766,7 @@ export class SidebarCardEditor extends LitElement {
         </div>
       </details>
 
-      <!-- Sezione: Card Slot Centro -->
+      <!-- Section: Center Card Slot -->
       <details>
         <summary>
           ${this._t("center_card")}
@@ -875,7 +781,7 @@ export class SidebarCardEditor extends LitElement {
         </div>
       </details>
 
-      <!-- Sezione: Card Slot Destra -->
+      <!-- Section: Right Card Slot -->
       <details>
         <summary>
           ${this._t("right_card")}
@@ -890,7 +796,7 @@ export class SidebarCardEditor extends LitElement {
         </div>
       </details>
 
-      <!-- Sezione: Menu Header Centrale -->
+      <!-- Section: Center Header Menu -->
       <details>
         <summary>${this._t("header_menu")} (${(c.headerMenu || []).length} ${this._t("items_count")})</summary>
         <div class="section">
@@ -911,7 +817,7 @@ export class SidebarCardEditor extends LitElement {
         </div>
       </details>
 
-      <!-- Sezione: Menu icone a sinistra -->
+      <!-- Section: Left Icon Menu -->
       <details>
         <summary>${this._t("left_menu_title")} – ${(c.leftMenu || []).length} ${this._t("items_count")})</summary>
         <div class="section">
@@ -923,7 +829,7 @@ export class SidebarCardEditor extends LitElement {
         </div>
       </details>
 
-      <!-- Sezione: Menu icone a destra -->
+      <!-- Section: Right Icon Menu -->
       <details>
         <summary>${this._t("right_menu_title")} – ${(c.rightMenu || []).length} ${this._t("items_count")})</summary>
         <div class="section">
@@ -935,7 +841,7 @@ export class SidebarCardEditor extends LitElement {
         </div>
       </details>
 
-      <!-- Sezione: CSS personalizzato -->
+      <!-- Section: Custom CSS -->
       <details>
         <summary>${this._t("custom_css")}</summary>
         <div class="section">
@@ -1106,7 +1012,7 @@ export class SidebarCardEditor extends LitElement {
                   >▼</button>
                 </div>
 
-                <!-- Elimina -->
+                <!-- Delete -->
                 <button
                   class="stack-delete-btn"
                   @click="${(e: Event) => { e.preventDefault(); doRemoveCard(idx); }}"
@@ -1136,7 +1042,7 @@ export class SidebarCardEditor extends LitElement {
             </details>
           `)}
 
-          <!-- ── Aggiungi card ── -->
+          <!-- Add card -->
           <button class="stack-add-btn" @click="${doAddCard}">
             <ha-icon icon="mdi:plus"></ha-icon>
             ${this._t("add_card")}
@@ -1146,7 +1052,7 @@ export class SidebarCardEditor extends LitElement {
       `;
     }
 
-    // ── Fallback: YAML editor per card singola (tipo non-stack) ───────────
+    // Fallback: YAML editor for a single card(tipo non-stack) ───────────
     const hasCard = cardConfig && typeof cardConfig === "object" && cardConfig.type;
     const yamlStr = hasCard
       ? objToYaml(cardConfig)
@@ -1327,7 +1233,7 @@ export class SidebarCardEditor extends LitElement {
                 <textarea
                   class="service-data-editor"
                   .value="${item.service || ""}"
-                  placeholder="// es: navigate(window, '/lovelace/0')"
+                  placeholder="// example: navigate(window, '/lovelace/0')"
                   @change="${(e: Event) =>
                     set("service", (e.target as HTMLTextAreaElement).value)}"
                   spellcheck="false"
@@ -1900,7 +1806,7 @@ export class SidebarCardEditor extends LitElement {
         font-size:14px; padding:0 4px;
       }
 
-      /* ══ Aggiungi voce menu ═══════════════════════════════════════ */
+      /* Add menu item */
       .add-btn {
         display: flex;
         align-items: center;
@@ -2284,7 +2190,7 @@ export class SidebarCardEditor extends LitElement {
         box-shadow: 0 0 0 3px rgba(3,169,244,0.10);
       }
 
-      /* Aggiungi card ----------------------------------------------- */
+      /* Add card */
       .stack-add-btn {
         display: flex;
         align-items: center;
