@@ -113,7 +113,7 @@ function injectToolbarButton(lovelace: any) {
   btn.setAttribute("label", "Sidebar Card Settings");
   btn.setAttribute("title", "Sidebar Card Settings");
 
-  // Aggiungi l'icona dentro il button
+  // Add the icon inside the button
   const icon = document.createElement("ha-svg-icon");
   // SVG path per mdi:view-dashboard-edit (dashboard + matita)
   icon.setAttribute("path",
@@ -146,7 +146,7 @@ function injectToolbarButton(lovelace: any) {
     editor.open(sidebarCfg, headerCfg, hassObj);
   });
 
-  // Inserisci come primo figlio di .action-items (prima del dropdown)
+  // Insert as first child of .action-items (before the dropdown)
   actionItems.insertBefore(btn, actionItems.firstChild);
   log2console("injectToolbarButton", "Bottone settings iniettato nella toolbar HA");
 }
@@ -155,7 +155,7 @@ async function build() {
   if (ALREADY_BUILT) return;
 
   const lovelace = await getConfig();
-  // Salva riferimento per l'editor grafico
+  // Save reference for the graphical editor
   (window as any).__sidebarCardLovelace = lovelace;
 
   const sidebarConfig = lovelace?.config?.sidebar ?? null;
@@ -213,7 +213,7 @@ async function build() {
       }
 
       // Crea una copia mutable del config: lovelace.config.sidebar può essere
-      // un oggetto frozen/non-extensible dopo un salvataggio via WebSocket.
+      // a frozen/non-extensible object after a WebSocket save.
       // Mutare l'originale causa "TypeError: can't define property breakpoints:
       // Object is not extensible".
       const sidebarCfg = JSON.parse(JSON.stringify(sidebarConfig));
@@ -750,7 +750,7 @@ async function build() {
         if (prevObs) prevObs.disconnect();
         delete (window as any)[obsKey];
 
-        // Pulisci anche il ResizeObserver
+        // Also clean up the ResizeObserver
         const resizeObserverKey = obsKey + "_resize";
         const prevResize = (window as any)[resizeObserverKey] as ResizeObserver | undefined;
         if (prevResize) prevResize.disconnect();
@@ -1045,7 +1045,7 @@ console.info(
 build();
 
 // Monitora i cambi di navigazione: se il wrapper viene perso (cambio dashboard),
-// resetta il flag e ricostruisce la sidebar/header.
+// reset the flag and rebuild the sidebar/header.
 watchLocationChange(() => {
   ALREADY_BUILT = false;
   build();
