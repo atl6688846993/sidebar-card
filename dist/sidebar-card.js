@@ -1261,7 +1261,7 @@ const e="undefined"!=typeof window&&null!=window.customElements&&void 0!==window
                 <textarea
                   class="stack-card-editor"
                   .value="${Zn(e)}"
-                  @input="${()=>{this._dirty=!0}}"
+                  @input="${e=>{this._dirty=!0,l(t,e.target.value)}}"
                   @change="${e=>l(t,e.target.value)}"
                   spellcheck="false"
                 ></textarea>
@@ -1294,7 +1294,7 @@ const e="undefined"!=typeof window&&null!=window.customElements&&void 0!==window
                 <textarea
                   class="yaml-editor card-json-editor"
                   .value="${l}"
-                  @input="${()=>{this._dirty=!0}}"
+                  @input="${e=>{this._dirty=!0;try{const i=es(e.target.value);i&&"object"==typeof i&&t(i)}catch(e){}}}"
                   @change="${e=>{try{const i=es(e.target.value);i&&"object"==typeof i&&t(i)}catch(e){}}}"
                   spellcheck="false"
                   rows="6"
