@@ -1034,6 +1034,7 @@ export class SidebarCardEditor extends LitElement {
                 <textarea
                   class="stack-card-editor"
                   .value="${objToYaml(card)}"
+                  @input="${() => { this._dirty = true; }}"
                   @change="${(e: Event) =>
                     doUpdateCard(idx, (e.target as HTMLTextAreaElement).value)}"
                   spellcheck="false"
@@ -1077,6 +1078,7 @@ export class SidebarCardEditor extends LitElement {
                 <textarea
                   class="yaml-editor card-json-editor"
                   .value="${yamlStr}"
+                  @input="${() => { this._dirty = true; }}"
                   @change="${(e: Event) => {
                     try {
                       const parsed = yamlToObj((e.target as HTMLTextAreaElement).value);
