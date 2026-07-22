@@ -12,6 +12,7 @@ type: custom:sidebar-card
 
 - Added `topCard`, a Lovelace card slot that mirrors the existing `bottomCard` behavior.
 - Added `topCardLocation` with `above` and `below` options to place `topCard` around the displayed clock.
+- Added `firstBar`, a second clock-adjacent Lovelace card slot. When both slots are configured, `firstBar` renders on the side opposite `topCard`.
 - Kept `bottomCard` behavior unchanged.
 - Kept the JavaScript bundle name as `sidebar-card.js`.
 - Converted plugin-facing language and documentation to English only.
@@ -134,6 +135,25 @@ sidebar:
 
 If `topCardLocation` is omitted or invalid, the plugin uses `below`.
 
+## Two Top Bars
+
+Existing `topCard` configuration remains supported without changes. Add `firstBar` to populate the opposite side of the clock:
+
+```yaml
+sidebar:
+  enabled: true
+  clock: true
+  topCardLocation: below
+  topCard:
+    type: markdown
+    content: "Below the clock"
+  firstBar:
+    type: markdown
+    content: "Above the clock"
+```
+
+With both slots configured, `topCard` stays at the selected `topCardLocation` and `firstBar` uses the other position. If only `firstBar` is configured, it appears above the clock.
+
 ## Sidebar Options
 
 | Option | Type | Default | Description |
@@ -161,6 +181,7 @@ If `topCardLocation` is omitted or invalid, the plugin uses `below`.
 | `template` | template | none | HTML rendered above the menu. |
 | `topCard` | Lovelace card | none | Card shown near the clock. |
 | `topCardLocation` | string | `below` | `above` or `below`. |
+| `firstBar` | Lovelace card | none | Second clock-adjacent card. It occupies the position opposite `topCard`; above the clock when used alone. |
 | `bottomCard` | Lovelace card | none | Card shown at the bottom of the sidebar. |
 
 ## Menu Item Example

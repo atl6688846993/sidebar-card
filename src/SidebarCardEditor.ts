@@ -114,6 +114,7 @@ const TRANSLATIONS: Record<string, string> = {
   add_item: "Add item",
   top_card: "Top card (topCard)",
   top_card_location: "Top card location",
+  first_bar: "Additional top bar (firstBar)",
   bottom_card: "Bottom card (bottomCard)",
   custom_css: "Custom CSS",
   css_sidebar_hint: "Enter CSS that will be injected into the sidebar.",
@@ -669,6 +670,22 @@ export class SidebarCardEditor extends LitElement {
           ${this._renderCardSlot(
             c.topCard ?? null,
             (v) => v ? this._setSidebar("topCard", v) : this._deleteSidebar("topCard"),
+            "vertical-stack"
+          )}
+        </div>
+      </details>
+
+      <!-- Section: Additional card near the clock -->
+      <details>
+        <summary>
+          ${this._t("first_bar")}
+          ${c.firstBar ? html`<span class="slot-badge">${c.firstBar.type || "?"}</span>` : ""}
+        </summary>
+        <div class="section">
+          <div class="css-hint">This card fills the opposite side of the clock from topCard. If topCard is not configured, it appears above the clock.</div>
+          ${this._renderCardSlot(
+            c.firstBar ?? null,
+            (v) => v ? this._setSidebar("firstBar", v) : this._deleteSidebar("firstBar"),
             "vertical-stack"
           )}
         </div>

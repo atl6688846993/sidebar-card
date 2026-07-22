@@ -35,6 +35,7 @@ export class SidebarCard extends LitElement {
   dateFormat = "DD MMMM";
   topCard: any = null;
   topCardLocation = "below";
+  firstBar: any = null;
   bottomCard: any = null;
   CUSTOM_TYPE_PREFIX = "custom:";
 
@@ -193,6 +194,7 @@ export class SidebarCard extends LitElement {
     this.topCard = this.config.topCard ? this.config.topCard : null;
     this.topCardLocation =
       this.config.topCardLocation === "above" ? "above" : "below";
+    this.firstBar = this.config.firstBar ? this.config.firstBar : null;
     this.bottomCard = this.config.bottomCard ? this.config.bottomCard : null;
     this.updateMenu = this.config.hasOwnProperty("updateMenu")
       ? this.config.updateMenu
@@ -208,9 +210,11 @@ export class SidebarCard extends LitElement {
         : html``}
 
       <div class="sidebar-inner">
-        ${this.topCard && this.topCardLocation === "above"
+        ${(this.topCard && this.topCardLocation === "above") ||
+        (!this.topCard && this.firstBar) ||
+        (this.topCard && this.firstBar && this.topCardLocation === "below")
           ? html`
-              <div class="top"></div>
+              <div class="top top-above"></div>
             `
           : html``}
         ${this.digitalClock
@@ -235,9 +239,10 @@ export class SidebarCard extends LitElement {
               </div>
             `
           : html``}
-        ${this.topCard && this.topCardLocation === "below"
+        ${(this.topCard && this.topCardLocation === "below") ||
+        (this.topCard && this.firstBar && this.topCardLocation === "above")
           ? html`
-              <div class="top"></div>
+              <div class="top top-below"></div>
             `
           : html``}
         ${title
@@ -604,7 +609,25 @@ export class SidebarCard extends LitElement {
       true
     );
 
-    this._attachCardSlot(this.topCard, ".top", "topCard");
+    const aboveCard = this.topCard
+      ? this.topCardLocation === "above"
+        ? { config: this.topCard, key: "topCard" }
+        : this.firstBar
+          ? { config: this.firstBar, key: "firstBar" }
+          : null
+      : this.firstBar
+        ? { config: this.firstBar, key: "firstBar" }
+        : null;
+    const belowCard = this.topCard
+      ? this.topCardLocation === "below"
+        ? { config: this.topCard, key: "topCard" }
+        : this.firstBar
+          ? { config: this.firstBar, key: "firstBar" }
+          : null
+      : null;
+
+    if (aboveCard) this._attachCardSlot(aboveCard.config, ".top-above", aboveCard.key);
+    if (belowCard) this._attachCardSlot(belowCard.config, ".top-below", belowCard.key);
     this._attachCardSlot(this.bottomCard, ".bottom", "bottomCard");
   }
 
