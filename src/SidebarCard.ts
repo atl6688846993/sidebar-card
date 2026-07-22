@@ -766,7 +766,30 @@ export class SidebarCard extends LitElement {
   }
 
   _pathsMatch(menuPath: string, currentPath: string) {
-    return this._normalizePath(menuPath) === this._normalizePath(currentPath);
+    const normalizedMenuPath = this._normalizePath(menuPath);
+    const normalizedCurrentPath = this._normalizePath(currentPath);
+
+    if (normalizedMenuPath === normalizedCurrentPath) return true;
+
+    return this._pathsMatchInitialView(
+      normalizedMenuPath,
+      normalizedCurrentPath
+    );
+  }
+
+  _pathsMatchInitialView(menuPath: string, currentPath: string) {
+    const currentParts = currentPath.split("/").filter(Boolean);
+    if (currentParts.length !== 2 || currentParts[1] !== "0") return false;
+
+    const dashboardPath = `/${currentParts[0]}`;
+    if (menuPath === dashboardPath) return true;
+
+    const menuParts = menuPath.split("/").filter(Boolean);
+    return (
+      menuParts.length === 2 &&
+      menuParts[0] === currentParts[0] &&
+      menuParts[1].toLowerCase() === "home"
+    );
   }
 
   _isMenuItemActive(sidebarMenuItem: any) {
