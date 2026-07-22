@@ -16,6 +16,7 @@ type: custom:sidebar-card
 - Kept `bottomCard` behavior unchanged.
 - Kept the JavaScript bundle name as `sidebar-card.js`.
 - Converted plugin-facing language and documentation to English only.
+- Fixed active menu highlighting on fresh page loads, including direct dashboard URLs such as `/downstairs-panel/0`.
 
 ## Upstream And License
 

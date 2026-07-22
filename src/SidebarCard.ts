@@ -269,6 +269,7 @@ export class SidebarCard extends LitElement {
                   )
                   .map((sidebarMenuItem: any) => {
                     const isActive =
+                      this._isMenuItemActive(sidebarMenuItem) ||
                       sidebarMenuItem.state &&
                       this.hass.states[sidebarMenuItem.state] &&
                       this.hass.states[sidebarMenuItem.state].state != "off" &&
@@ -724,7 +725,7 @@ export class SidebarCard extends LitElement {
   _updateActiveMenu() {
     if (!this.updateMenu) return;
 
-    const currentPath = document.location.pathname;
+    const currentPath = this._getCurrentPath();
 
     // Skip se stesso path
     if (currentPath === this._lastActivePath) return;
@@ -733,20 +734,47 @@ export class SidebarCard extends LitElement {
     const menuItems = this.shadowRoot!.querySelectorAll(
       'ul.sidebarMenu li[data-type="navigate"]'
     );
+    if (!menuItems.length) return;
+
     for (let i = 0; i < menuItems.length; i++) {
       (menuItems[i] as HTMLElement).classList.remove("active");
     }
 
     // Add active state to the current item
-    const activeEl = this.shadowRoot!.querySelector(
-      `ul.sidebarMenu li[data-path="${currentPath}"]`
-    ) as HTMLElement | null;
-
-    if (activeEl) {
-      activeEl.classList.add("active");
+    for (let i = 0; i < menuItems.length; i++) {
+      const item = menuItems[i] as HTMLElement;
+      const itemPath = item.getAttribute("data-path") || "";
+      if (this._pathsMatch(itemPath, currentPath)) {
+        item.classList.add("active");
+        break;
+      }
     }
 
     this._lastActivePath = currentPath;
+  }
+
+  _getCurrentPath() {
+    return window.location.pathname;
+  }
+
+  _normalizePath(path: string) {
+    const cleanPath = (path || "").split("?")[0].split("#")[0];
+    if (!cleanPath) return "";
+
+    const normalized = cleanPath.startsWith("/") ? cleanPath : `/${cleanPath}`;
+    return normalized.length > 1 ? normalized.replace(/\/+$/, "") : normalized;
+  }
+
+  _pathsMatch(menuPath: string, currentPath: string) {
+    return this._normalizePath(menuPath) === this._normalizePath(currentPath);
+  }
+
+  _isMenuItemActive(sidebarMenuItem: any) {
+    if (!this.updateMenu || sidebarMenuItem.action !== "navigate") return false;
+    return this._pathsMatch(
+      sidebarMenuItem.navigation_path || "",
+      this._getCurrentPath()
+    );
   }
 
   _menuAction(ev: Event) {
